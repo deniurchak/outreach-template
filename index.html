@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Template Replacer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            background: #333;
+            color: white;
+            padding: 24px;
+            text-align: left;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            text-align: left;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .form-group textarea,
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: border-color 0.2s ease;
+            resize: vertical;
+            text-align: left;
+        }
+
+        .form-group textarea:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #666;
+        }
+
+        .form-group textarea {
+            min-height: 200px;
+        }
+
+        .replacements {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .btn {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            width: 100%;
+            text-align: left;
+        }
+
+        .btn:hover {
+            background: #444;
+        }
+
+        .result {
+            margin-top: 24px;
+            padding: 16px;
+            background: #fafafa;
+            border-radius: 4px;
+            border: 1px solid #eee;
+            text-align: left;
+        }
+
+        .result h3 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            text-align: left;
+        }
+
+        .result-text {
+            white-space: pre-wrap;
+            line-height: 1.5;
+            color: #333;
+            padding: 8px;
+            background: #fafafa;
+            border-radius: 4px;
+            border: 1px solid #eee;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        .copy-btn {
+            background: #666;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-align: left;
+        }
+
+        .copy-btn:hover {
+            background: #777;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .inline-copy-btn {
+            margin-bottom: 8px;
+            background: #666;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-top: 8px;
+            text-align: left;
+        }
+
+        .inline-copy-btn:hover {
+            background: #777;
+        }
+
+        .subject-result {
+            padding: 8px;
+            background: #fafafa;
+            border-radius: 4px;
+            border: 1px solid #eee;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        @media (max-width: 768px) {
+            .replacements {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .content {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <p>Replace COMPANY and NAME placeholders in your text</p>
+        </div>
+        <div class="content">
+            <div class="replacements">
+                <div class="form-group">
+                    <label for="companyName">Company Name:</label>
+                    <input type="text" id="companyName" placeholder="Enter company name" oninput="replaceText()">
+                </div>
+                
+                <div class="form-group">
+                    <label for="personName">Person Name:</label>
+                    <input type="text" id="personName" placeholder="Enter person name" oninput="replaceText()">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Subject:</label>
+                <input type="text" id="subject" placeholder="Enter your subject line here..." oninput="saveAndReplaceText()">
+                <button class="inline-copy-btn" onclick="copySubject()">Copy</button>
+                <div id="subjectResult" class="subject-result"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="templateText">Template Text:</label>
+                <textarea id="templateText" placeholder="Enter your template text here... Use COMPANY and NAME as placeholders." oninput="saveAndReplaceText()"></textarea>
+                <button class="inline-copy-btn" onclick="copyBody()">Copy</button>
+                <div id="resultText" class="result-text"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const defaultSubject = "Offer COMPANY users global calling – partnership idea";
+        const defaultTemplate = `Hi NAME,
+
+I'm Denis, the founder of Yadaphone.com – we help people make affordable international calls directly from their browser, with no apps or downloads.
+
+Many of our users rely on Yadaphone to arrange travel, and we believe there's a great fit with COMPANY.
+
+By partnering with us, your international customers could call your booking lines from anywhere in the world for just 2¢/minute, with no roaming or need for a SIM card. This could help reduce drop-offs during the booking process.
+
+Yadaphone has been featured as a top Skype alternative and is rated 4.7 ★ on Trustpilot for simplicity and support.
+
+Would you be open to exploring a partnership? I'd be happy to share more details.
+
+Best regards,
+Denis
+Founder, Yadaphone`;
+
+        // Load saved templates or use defaults
+        function loadTemplates() {
+            const subject = localStorage.getItem('subject') || defaultSubject;
+            const template = localStorage.getItem('template') || defaultTemplate;
+            
+            document.getElementById('subject').value = subject;
+            document.getElementById('templateText').value = template;
+            
+            replaceText();
+        }
+
+        function saveAndReplaceText() {
+            const subject = document.getElementById('subject').value;
+            const template = document.getElementById('templateText').value;
+            
+            localStorage.setItem('subject', subject);
+            localStorage.setItem('template', template);
+            
+            replaceText();
+        }
+
+        function replaceText() {
+            const subject = document.getElementById('subject').value;
+            const templateText = document.getElementById('templateText').value;
+            const companyName = document.getElementById('companyName').value;
+            const personName = document.getElementById('personName').value;
+            
+            let resultSubject = subject;
+            let resultBody = templateText;
+            
+            // Replace COMPANY placeholder
+            if (companyName.trim()) {
+                resultSubject = resultSubject.replace(/COMPANY/g, companyName.trim());
+                resultBody = resultBody.replace(/COMPANY/g, companyName.trim());
+            }
+            
+            // Replace NAME placeholder
+            if (personName.trim()) {
+                resultBody = resultBody.replace(/NAME/g, personName.trim());
+            }
+            
+            // Display results with preserved links
+            document.getElementById('subjectResult').innerHTML = resultSubject;
+            document.getElementById('resultText').innerHTML = resultBody
+                .replace(/Yadaphone\.com/g, '<a href="https://yadaphone.com" target="_blank">Yadaphone.com</a>');
+        }
+
+        function copySubject() {
+            const subjectResult = document.getElementById('subjectResult');
+            copyTextAndShowFeedback(subjectResult.textContent, document.getElementById('subject').nextElementSibling);
+        }
+
+        function copyBody() {
+            const resultText = document.getElementById('resultText');
+            copyTextAndShowFeedback(resultText.textContent, document.getElementById('templateText').nextElementSibling);
+        }
+
+        function copyTextAndShowFeedback(text, button) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.style.background = '#059669';
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = '#666';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                alert('Failed to copy text to clipboard. Please copy manually.');
+            });
+        }
+        
+        // Load templates and show initial text
+        loadTemplates();
+        
+        // Allow Enter key to trigger copy
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+                const activeElement = document.activeElement;
+                if (activeElement.id === 'subject') {
+                    copySubject();
+                } else if (activeElement.id === 'templateText') {
+                    copyBody(); 
+                }
+            }
+        });
+    </script>
+</body>
+</html>
